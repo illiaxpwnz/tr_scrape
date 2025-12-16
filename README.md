@@ -1,13 +1,16 @@
 # Google SERP Scraper for Turkey (TR)
 
-A Python script to scrape Google Search Engine Results Pages (SERP) for Turkey using the DataForSEO API. This tool reads keywords from a text file and outputs the top 10 organic search results to a CSV file.
+A Python script to scrape Google Search Engine Results Pages (SERP) for Turkey using the DataForSEO API. This tool reads keywords organized in clusters and outputs intersection analysis showing which domains appear most frequently across related searches.
 
 ## Features
 
+- **Cluster-based keyword organization** - Group related keywords together
+- **Domain intersection analysis** - Identify domains that rank across multiple keywords
+- **Matrix-style CSV output** - Compare results side-by-side across keywords
+- **Top 5 intersectors tracking** - See which domains dominate each cluster
 - Scrapes Google search results specifically for Turkey (TR)
-- Reads keywords from `keywords.txt` (one keyword per line)
-- Outputs top 10 organic results to CSV
-- Includes position, title, URL, description, and domain for each result
+- Outputs top 10 organic results per keyword
+- URL-focused output (no titles or descriptions)
 - Rate limiting to respect API usage
 - Comprehensive error handling
 
@@ -44,12 +47,29 @@ You can get your credentials from the [DataForSEO API Dashboard](https://app.dat
 
 ## Usage
 
-1. Add your keywords to `keywords.txt` (one keyword per line):
+1. Organize your keywords in `keywords.txt` using cluster format:
 ```
+[Hotels Istanbul]
 istanbul oteller
-en iyi restoranlar ankara
-türkiye tatil yerleri
+istanbul otel
+best hotels istanbul
+
+[Restaurants Istanbul]
+istanbul restoran
+en iyi restoran istanbul
+istanbul yemek
+
+[Tourist Attractions]
+istanbul gezilecek yerler
+istanbul müzeler
+istanbul tarihi yerler
 ```
+
+**Format Rules:**
+- Use `[Cluster Name]` to define a cluster (must be on its own line)
+- Add keywords below the cluster header (one per line)
+- Blank lines between clusters are optional but recommended for readability
+- Keywords without a cluster header will be ignored
 
 2. Run the scraper:
 ```bash
@@ -60,16 +80,37 @@ python scraper.py
 
 ## Output Format
 
-The CSV file contains the following columns:
+The CSV file uses a **matrix format** with cluster-based intersection analysis:
 
-| Column | Description |
-|--------|-------------|
-| keyword | The search keyword |
-| position | Ranking position in search results |
-| title | Page title |
-| url | Full URL of the result |
-| description | Meta description/snippet |
-| domain | Domain name |
+### Structure:
+- **Cluster Header**: `Cluster: [Name]`
+- **Column Headers**: `Position | Keyword1 | Keyword2 | ... | Top 5 Intersectors`
+- **Data Rows**: 10 rows (positions 1-10) containing URLs only
+- **Top 5 Intersectors**: Domain names with appearance counts (shown in first row)
+
+### Example Output:
+
+```csv
+Cluster: Hotels Istanbul
+Position,istanbul oteller,istanbul otel,best hotels istanbul,Top 5 Intersectors
+1,https://example1.com,https://example2.com,https://example1.com,"example1.com (5), example2.com (4), example3.com (3)"
+2,https://example3.com,https://example1.com,https://example4.com,
+3,https://example2.com,https://example5.com,https://example2.com,
+...
+10,https://example8.com,https://example9.com,https://example10.com,
+
+Cluster: Restaurants Istanbul
+Position,istanbul restoran,en iyi restoran istanbul,Top 5 Intersectors
+1,https://restaurant1.com,https://restaurant2.com,"restaurant1.com (3), restaurant2.com (2)"
+...
+```
+
+### Key Points:
+- **URLs only** - No titles, descriptions, or parsed domains in the main matrix
+- **Top 10 positions** - Only the top 10 organic results per keyword
+- **Empty cells** - If a keyword has fewer than 10 results, cells are left empty
+- **Intersection counts** - Shows how many times each domain appears across all keywords in the cluster
+- **Single CSV** - All clusters are saved in one file, separated by blank rows
 
 ## Configuration
 
@@ -100,14 +141,6 @@ The script handles:
 - API errors
 - Missing keywords file
 - Invalid JSON responses
-
-## Example Output
-
-```csv
-keyword,position,title,url,description,domain
-istanbul oteller,1,Best Hotels in Istanbul,https://example.com,Find the best hotels...,example.com
-istanbul oteller,2,Istanbul Hotel Guide,https://example2.com,Complete guide to...,example2.com
-```
 
 ## Troubleshooting
 

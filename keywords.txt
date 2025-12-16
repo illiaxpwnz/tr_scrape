@@ -1,3 +1,14 @@
+[Hotels Istanbul]
 istanbul oteller
-en iyi restoranlar ankara
-türkiye tatil yerleri
+istanbul otel
+best hotels istanbul
+
+[Restaurants Istanbul]
+istanbul restoran
+en iyi restoran istanbul
+istanbul yemek
+
+[Tourist Attractions]
+istanbul gezilecek yerler
+istanbul müzeler
+istanbul tarihi yerler
